@@ -2460,8 +2460,9 @@ void preprocessPotentialRemoveInsts(Function &F, std::pair<const std::pair<llvm:
         if (offsetInstA == offsetInstC || offsetInstB == offsetInstC)
           continue;
 
-        // Here we ensure (A dominate B OR A post-dominate B) AND (OFFSET(C) > OFFSET(B) AND OFFSET(B) > OFFSET(A) AND OFFSET(C) - OFFSET(A) < 16)
+        // Here we ensure (A dominate B OR A post-dominate B) AND (C dominate B OR C post-dominate B) AND (OFFSET(C) > OFFSET(B) AND OFFSET(B) > OFFSET(A) AND OFFSET(C) - OFFSET(A) < 16)
         if ( (DT.dominates(offsetInstA.second, offsetInstB.second) || PDT.dominates((offsetInstA.second)->getParent(), (offsetInstB.second)->getParent())) 
+            && (DT.dominates(offsetInstC.second, offsetInstB.second) || PDT.dominates((offsetInstC.second)->getParent(), (offsetInstB.second)->getParent()))
             && (offsetInstC.first > offsetInstB.first && offsetInstB.first > offsetInstA.first && offsetInstC.first - offsetInstA.first < RZ_SIZE) ) {
           // If above conditions are satisfied, then ASan check on B can be removed.
           if (potentialRemoveInsts.find(offsetInstB.second) == potentialRemoveInsts.end()) {
