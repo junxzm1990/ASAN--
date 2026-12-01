@@ -3375,6 +3375,16 @@ void AddressSanitizer::optimizeInstrumentation(Function &F, std::list<std::pair<
     IRBuilder<> IRBasanCheck(CheckTerm);
     // If shadow memory check != 0, then we do regular ASan check
     unsigned Granularity = 1 << Mapping.Scale;
+    // The key's own check is removed below (deleted.insert), so check the key here; the members are checked in
+    // the loop below.
+    for (auto item: OperandsToInstrument) {
+      if (item.getInsn() == (*optInst).second.first.second) {
+        addr = item.getPtr();
+        IsWrite = item.IsWrite;
+        Alignment = item.Alignment;
+        TypeSize = item.TypeSize;
+      }
+    }
     if ((TypeSize == 8 || TypeSize == 16 || TypeSize == 32 || TypeSize == 64 || TypeSize == 128) && (!Alignment || *Alignment >= Granularity || *Alignment >= TypeSize / 8)) {
       instrumentAddress(CheckTerm, CheckTerm, addr, TypeSize, IsWrite, nullptr, false, 0);
     } else {

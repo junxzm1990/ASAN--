@@ -2789,6 +2789,9 @@ void AddressSanitizer::optimizeInstrumentation(Function &F, std::list<std::pair<
     unsigned Granularity = 1 << Mapping.Scale;
 
     /* Value *lastAddr = isInterestingMemoryAccess(lastInst.second, &IsWrite, &TypeSize, &Alignment); */
+    // The key's own check is removed below (deleted.insert), so check the key here; the members are checked in
+    // the loop below.
+    addr = isInterestingMemoryAccess((*optInst).second.first.second, &IsWrite, &TypeSize, &Alignment);
     if ((TypeSize == 8 || TypeSize == 16 || TypeSize == 32 || TypeSize == 64 || TypeSize == 128) && (Alignment >= Granularity || Alignment == 0 || Alignment >= TypeSize / 8)) {
       instrumentAddress(CheckTerm, CheckTerm, addr, TypeSize, IsWrite, nullptr, false, 0);
     } else {
