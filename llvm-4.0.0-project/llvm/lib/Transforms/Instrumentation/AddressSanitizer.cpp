@@ -2718,7 +2718,8 @@ std::pair<int64_t, llvm::Instruction *> getLastInst(Function &F, std::pair<int, 
 
 int getMaxDistance(std::pair<int, std::pair<std::pair<int64_t, llvm::Instruction *>, std::vector<std::pair<int64_t, llvm::Instruction *>>>> optInst) {
 
-  int maxOffset = 0;
+  // Start from the group's key: it is merged into the same check as its members.
+  int maxOffset = optInst.second.first.first;
 
   for (auto eachInst : optInst.second.second) {
     if (eachInst.first > maxOffset) {
@@ -2734,7 +2735,8 @@ int getMaxDistance(std::pair<int, std::pair<std::pair<int64_t, llvm::Instruction
 
 std::pair<int64_t, llvm::Instruction *> getMinDistance(std::pair<int, std::pair<std::pair<int64_t, llvm::Instruction *>, std::vector<std::pair<int64_t, llvm::Instruction *>>>> optInst) {
 
-  std::pair<int64_t, llvm::Instruction *> minOffset = optInst.second.second.front();
+  // The group's key (optInst.second.first) is merged into the same check as its members, so it counts too.
+  std::pair<int64_t, llvm::Instruction *> minOffset = optInst.second.first;
 
   for (auto eachInst : optInst.second.second) {
     if (eachInst.first < minOffset.first) {
