@@ -3402,7 +3402,7 @@ void AddressSanitizer::optimizeInstrumentation(Function &F, std::list<std::pair<
       Value *eachAddr;
 
       for (auto item: OperandsToInstrument) {
-        if (item.getInsn() == minInst.second) {
+        if (item.getInsn() == eachInst.second) {
           eachAddr = item.getPtr();
           IsWrite = item.IsWrite;
           Alignment = item.Alignment;
