@@ -3291,7 +3291,8 @@ std::pair<int64_t, llvm::Instruction *> getLastInst(Function &F, std::pair<int, 
 
 std::pair<int64_t, llvm::Instruction *> getMinDistance(std::pair<int, std::pair<std::pair<int64_t, llvm::Instruction *>, std::vector<std::pair<int64_t, llvm::Instruction *>>>> optInst) {
 
-  std::pair<int64_t, llvm::Instruction *> minOffset = optInst.second.second.front();
+  // The group's key (optInst.second.first) is merged into the same check as its members, so it counts too.
+  std::pair<int64_t, llvm::Instruction *> minOffset = optInst.second.first;
 
   for (auto eachInst : optInst.second.second) {
     if (eachInst.first < minOffset.first) {
@@ -3307,7 +3308,8 @@ std::pair<int64_t, llvm::Instruction *> getMinDistance(std::pair<int, std::pair<
 
 int getMaxDistance(std::pair<int, std::pair<std::pair<int64_t, llvm::Instruction *>, std::vector<std::pair<int64_t, llvm::Instruction *>>>> optInst) {
 
-  int maxOffset = 0;
+  // Start from the group's key: it is merged into the same check as its members.
+  int maxOffset = optInst.second.first.first;
 
   for (auto eachInst : optInst.second.second) {
     if (eachInst.first > maxOffset) {
@@ -3376,6 +3378,16 @@ void AddressSanitizer::optimizeInstrumentation(Function &F, std::list<std::pair<
     IRBuilder<> IRBasanCheck(CheckTerm);
     // If shadow memory check != 0, then we do regular ASan check
     unsigned Granularity = 1 << Mapping.Scale;
+    // The key's own check is removed below (deleted.insert), so check the key here; the members are checked in
+    // the loop below.
+    for (auto item: OperandsToInstrument) {
+      if (item.getInsn() == (*optInst).second.first.second) {
+        addr = item.getPtr();
+        IsWrite = item.IsWrite;
+        Alignment = item.Alignment;
+        TypeSize = item.TypeSize;
+      }
+    }
     if ((TypeSize == 8 || TypeSize == 16 || TypeSize == 32 || TypeSize == 64 || TypeSize == 128) && (!Alignment || *Alignment >= Granularity || *Alignment >= TypeSize / 8)) {
       instrumentAddress(CheckTerm, CheckTerm, addr, TypeSize, IsWrite, nullptr, false, 0);
     } else {
@@ -3391,7 +3403,7 @@ void AddressSanitizer::optimizeInstrumentation(Function &F, std::list<std::pair<
       Value *eachAddr;
 
       for (auto item: OperandsToInstrument) {
-        if (item.getInsn() == minInst.second) {
+        if (item.getInsn() == eachInst.second) {
           eachAddr = item.getPtr();
           IsWrite = item.IsWrite;
           Alignment = item.Alignment;
